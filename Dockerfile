@@ -1,4 +1,7 @@
 FROM node:26.13-alpine AS node
+
+ENV NODE_ENV=prod
+
 COPY . /blog
 RUN cd /blog && \
     npm ci && \

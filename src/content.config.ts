@@ -7,6 +7,11 @@ const posts = defineCollection({
   schema: postMetaSchema,
 });
 
+const drafts = defineCollection({
+  loader: glob({ pattern: '**/[^_]*.{md,mdx}', base: './src/content/drafts' }),
+  schema: postMetaSchema,
+})
+
 // Export a single `collections` object to register your collection(s)
 // This key should match your collection directory name in "src/content"
-export const collections = { posts };
+export const collections = { posts, drafts };

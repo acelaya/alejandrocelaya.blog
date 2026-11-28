@@ -23,8 +23,14 @@ const postExcerpt = (body: string) => {
   return `${excerpt}…`;
 }
 
-export const getAllPosts = (): Promise<Post[]> => getCollection('posts').then(
-  (posts) => [...posts].reverse().map(
+export const getAllPosts = async (): Promise<Post[]> => {
+  const [drafts, posts] = await Promise.all([
+    import.meta.env.NODE_ENV === 'dev' ? getCollection('drafts') : Promise.resolve([]),
+    getCollection('posts'),
+  ]);
+
+
+  return [...drafts.toReversed(), ...posts.toReversed()].map(
     ({ id, ...rest }) => {
       const [year, month, day, ...restOfSlug] = id.split('-');
       const url = `/${year}/${month}/${day}/${restOfSlug.join('-')}/`;
@@ -42,8 +48,8 @@ export const getAllPosts = (): Promise<Post[]> => getCollection('posts').then(
         ...rest,
       };
     },
-  ),
-);
+  );
+}
 
 export const getLatestPosts = async () => {
   const posts = await getAllPosts();

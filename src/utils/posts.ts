@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const PAGE_SIZE = 5;
 export const SUB_PAGE_SIZE = 10;
 
-const categories = ['web', 'php', 'tools', 'oss'] as const;
+const categories = ['web', 'php', 'tools', 'oss', 'videogames'] as const;
 
 export type Categories = typeof categories;
 
@@ -17,7 +17,7 @@ const capitalize = <T extends string>(value: T): string => {
 };
 
 export const humanFriendlyCategory = (category: CategoryType): string => {
-  return ['web', 'tools'].includes(category) ? capitalize(category) : category.toUpperCase();
+  return ['web', 'tools', 'videogames'].includes(category) ? capitalize(category) : category.toUpperCase();
 };
 
 export const postMetaSchema = z.object({
