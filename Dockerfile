@@ -1,4 +1,4 @@
-FROM node:26.13-alpine AS node
+FROM node:26.14-alpine AS node
 
 ENV NODE_ENV=prod
 
