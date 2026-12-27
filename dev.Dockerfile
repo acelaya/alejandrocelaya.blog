@@ -1,4 +1,4 @@
-FROM node:26.14-alpine
+FROM node:26.15-alpine
 
 # Install tini
 RUN apk add --no-cache tini
