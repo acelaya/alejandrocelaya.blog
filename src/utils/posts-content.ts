@@ -1,21 +1,14 @@
 import { getCollection } from 'astro:content';
 import { format, parse } from 'date-fns';
-import { type CategoryType, PAGE_SIZE, type Post } from './posts.ts';
-import { renderMarkdown } from './markdown.ts';
+import { type AstroCollectionEntry, type CategoryType, PAGE_SIZE, type Post } from './posts.ts';
+import { renderMDX } from './markdown.ts';
 import { decode } from 'html-entities';
 
-const postExcerpt = (body: string) => {
-  const excerpt = renderMarkdown(body)
-    .split('\n')
-    // Remove HTML/JSX tags
-    .flatMap((str) => str.replace(/<\/?[^>]+(>|$)/g, '').split('\n'))
-    // Decode HTML entities into their actual character
-    .map((str) => decode(str))
-    // Filter out MDX imports
-    .filter((line) => !line.startsWith('import '))
-    // Get only first 6 paragraphs
-    .slice(0, 6)
-    .join(' ')
+const postExcerpt = async (post: AstroCollectionEntry) => {
+  const mdx = await renderMDX(post)
+  const excerpt = mdx
+    // Remove HTML tags
+    .replace(/(<([^>]+)>)/ig, '')
     // Truncate to 300 characters
     .substring(0, 300)
     .trim();
@@ -30,13 +23,13 @@ export const getAllPosts = async (): Promise<Post[]> => {
   ]);
 
 
-  return [...drafts.toReversed(), ...posts.toReversed()].map(
-    ({ id, ...rest }) => {
+  return Promise.all([...drafts.toReversed(), ...posts.toReversed()].map(
+    async ({ id, ...rest }) => {
       const [year, month, day, ...restOfSlug] = id.split('-');
       const url = `/${year}/${month}/${day}/${restOfSlug.join('-')}/`;
       const date = `${year}-${month}-${day}`;
       const formattedDate = format(parse(date, 'y-M-d', new Date()), 'dd MMMM y');
-      const excerpt = rest.body && postExcerpt(rest.body);
+      const excerpt = rest.body && await postExcerpt({ id, ...rest });
 
       return {
         id,
@@ -48,7 +41,7 @@ export const getAllPosts = async (): Promise<Post[]> => {
         ...rest,
       };
     },
-  );
+  ));
 }
 
 export const getLatestPosts = async () => {

@@ -1,3 +1,4 @@
+import type { getCollection } from 'astro:content';
 import { z } from 'zod';
 
 export const PAGE_SIZE = 5;
@@ -28,9 +29,9 @@ export const postMetaSchema = z.object({
 
 export type PostMeta = z.infer<typeof postMetaSchema>;
 
-export interface Post {
-  id: string;
-  body?: string;
+export type AstroCollectionEntry = Awaited<ReturnType<typeof getCollection>>[number];
+
+export type Post = AstroCollectionEntry & {
   excerpt?: string;
   slug: string;
   url: string;
